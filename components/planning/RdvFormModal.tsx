@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Calendar, X, Check } from "lucide-react";
 import { dateISODansFuseauHopital } from "@/lib/planning-dates";
 import type { CreerRdvInput, PrioriteRdv } from "@/lib/api/planning";
+import { NumberInput } from "@/components/ui/NumberInput";
 
 interface RdvFormModalProps {
   titre: string;
@@ -174,7 +175,7 @@ export default function RdvFormModal({ titre, valeurInitiale, onClose, onConfirm
             </div>
             <div>
               <label className="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Durée (min)</label>
-              <input
+              <NumberInput
                 type="number"
                 min={1}
                 value={dureeMinutesStr}
