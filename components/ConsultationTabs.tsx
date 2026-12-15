@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const TABS = [
   { label: 'Dashboard', href: '/consultation/dashboard', icon: LayoutDashboard },
   { label: 'Fil de travail', href: '/consultation', icon: ClipboardList },
-  { label: 'Archive', href: '/consultation/archive', icon: Archive },
+  { label: 'Archives', href: '/consultation/archive', icon: Archive },
   { label: 'Rapport', href: '/consultation/rapport', icon: BarChart2 },
 ];
 
