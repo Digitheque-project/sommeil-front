@@ -5,7 +5,8 @@
  * avec ses détails — prescrite le, débutée le, terminée le, durée et
  * résultat (compte rendu). Lecture seule, imprimable.
  */
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { regrouperParPatient } from "@/lib/regrouperParPatient";
 import { psgApi, type PsgExam } from "@/lib/api/psg";
 import { compteRenduApi, type CompteRendu } from "@/lib/api/comptes-rendus";
 import { printDocument } from "@/lib/download";
@@ -59,6 +60,21 @@ export default function ExamensTermines() {
     );
   }, [lignes, recherche]);
 
+  // Une seule archive par patient : la plus récente en tête, les passages
+  // précédents se déplient ; patients triés du plus récent au plus ancien.
+  const groupes = useMemo(
+    () => regrouperParPatient(visibles, (l) => l.examen.patientId, (l) => l.examen.termineLe ?? l.examen.updatedAt),
+    [visibles],
+  );
+  const [ouverts, setOuverts] = useState<Set<string>>(new Set());
+  const basculer = (cle: string) =>
+    setOuverts((o) => {
+      const n = new Set(o);
+      if (n.has(cle)) n.delete(cle);
+      else n.add(cle);
+      return n;
+    });
+
   const imprimer = ({ examen, cr }: Ligne) => {
     const patient = `${examen.patientNom ?? ""} ${examen.patientPrenom ?? ""}`.trim();
     printDocument(
@@ -94,7 +110,7 @@ export default function ExamensTermines() {
         <div>
           <h2 className="text-[#0F172A] font-extrabold text-lg flex items-center gap-3">
             Examens terminés
-            <span className="bg-[#F1F5F9] text-[#64748B] text-[11px] font-bold px-2.5 py-1 rounded-full border border-slate-200">{lignes?.length ?? 0}</span>
+            <span className="bg-[#F1F5F9] text-[#64748B] text-[11px] font-bold px-2.5 py-1 rounded-full border border-slate-200">{groupes.length} patient{groupes.length > 1 ? "s" : ""}</span>
           </h2>
           <p className="text-xs text-[#64748B] mt-1">Chaque prescription : début, fin et résultat.</p>
         </div>
@@ -120,11 +136,25 @@ export default function ExamensTermines() {
             ) : visibles.length === 0 ? (
               <tr><td colSpan={7} className="px-6 py-10 text-center text-sm text-[#94A3B8]">Aucun examen terminé.</td></tr>
             ) : (
-              visibles.map((l) => (
-                <tr key={l.examen.id} className="hover:bg-[#F1F5F9]/40 cursor-pointer" onClick={() => setDetail(l)}>
+              groupes.map((g) => (
+                <Fragment key={g.cle}>
+                  {(ouverts.has(g.cle) ? g.elements : [g.derniere]).map((l, i) => (
+                <tr key={l.examen.id} className={`${i > 0 ? "bg-[#F8FAFC]" : ""} hover:bg-[#F1F5F9]/40 cursor-pointer`} onClick={() => setDetail(l)}>
                   <td className="px-6 py-4">
-                    <span className="text-sm font-bold text-[#1E293B] block">{`${l.examen.patientNom ?? ""} ${l.examen.patientPrenom ?? ""}`.trim() || "Patient"}</span>
-                    <span className="text-[11px] text-[#94A3B8]">{l.examen.motif || "Polysomnographie"}</span>
+                    {i === 0 ? (
+                      <>
+                        <span className="text-sm font-bold text-[#1E293B] block">{`${l.examen.patientNom ?? ""} ${l.examen.patientPrenom ?? ""}`.trim() || "Patient"}</span>
+                        <span className="text-[11px] text-[#94A3B8]">{l.examen.motif || "Polysomnographie"}</span>
+                        {g.elements.length > 1 && (
+                          <button type="button" onClick={(e) => { e.stopPropagation(); basculer(g.cle); }} className="mt-1 flex items-center gap-1 text-[10px] font-bold text-[#006A8C] bg-[#E0F2FE] px-2 py-0.5 rounded-full">
+                            <span className="material-symbols-outlined text-sm">{ouverts.has(g.cle) ? "expand_less" : "expand_more"}</span>
+                            {g.elements.length} passages
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-[11px] text-[#64748B] pl-3 block">↳ passage précédent — {l.examen.motif || "Polysomnographie"}</span>
+                    )}
                   </td>
                   <td className="px-6 py-4 text-sm text-[#475569]">{dateHeure(l.examen.createdAt)}</td>
                   <td className="px-6 py-4 text-sm text-[#475569]">{dateHeure(l.examen.demarreLe)}</td>
@@ -146,6 +176,8 @@ export default function ExamensTermines() {
                     </button>
                   </td>
                 </tr>
+                  ))}
+                </Fragment>
               ))
             )}
           </tbody>
