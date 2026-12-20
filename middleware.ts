@@ -50,5 +50,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!polices|_next|static|favicon.ico|robots.txt|api).*)"],
+  matcher: ["/((?!notification\\.mp3|polices|_next|static|favicon.ico|robots.txt|api).*)"],
 };
