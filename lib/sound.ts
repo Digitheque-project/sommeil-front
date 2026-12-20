@@ -1,7 +1,8 @@
 // Même fichier son que côté pharmacie (public/sounds/new-notification.mp3),
 // copié tel quel pour garder un son de notification identique entre les deux
 // applications du CHU.
-const NOTIFICATION_SOUND_SRC = "/sounds/new-notification.mp3";
+// Sonnerie commune du CHU (20/12/2026) : le notification.mp3 de l'Accueil.
+const NOTIFICATION_SOUND_SRC = "/notification.mp3";
 
 // Un seul <audio> partagé, créé paresseusement au premier appel (jamais côté
 // serveur, où `Audio` n'existe pas) plutôt que d'en recréer un à chaque appel.
