@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { analysesLaboBloquees, creerPrescriptionLabo } from '@/lib/prescription-api';
 import { useToast } from '@/components/ToastProvider';
 import { getCatalogueAnalysesLabo } from '@/lib/prescription-api';
+import HorairesLabo from './HorairesLabo';
 
 // Le laboratoire bloque une analyse sous le nom de SON catalogue (« NFS »,
 // « VSH », « TQ ») ; le formulaire la nomme autrement (« NFS complète »,
@@ -102,9 +103,16 @@ export default function LaboForm({ patient, prescripteur, onAddToCart }: Props) 
   const [categories, setCategories] = useState<typeof CATEGORIES>(CATEGORIES);
   useEffect(() => {
     let annule = false;
-    getCatalogueAnalysesLabo().then(liste => { if (!annule && liste.length > 0) setCategories(categoriesDepuisCatalogue(liste)); });
+    getCatalogueAnalysesLabo().then(liste => {
+      if (annule || liste.length === 0) return;
+      // Formulaire des analyses urgentes (20/12/2026) : seulement les analyses que
+      // le laboratoire y propose (toutes tant qu'il n'en a coché aucune).
+      const estUrgente = (a: unknown) => Boolean((a as { urgence?: boolean }).urgence);
+      const urgentes = urgence !== 'n' ? liste.filter(estUrgente) : [];
+      setCategories(categoriesDepuisCatalogue(urgentes.length > 0 ? urgentes : liste));
+    });
     return () => { annule = true; };
-  }, []);
+  }, [urgence]);
   useEffect(() => {
     let annule = false;
     analysesLaboBloquees().then(liste => { if (!annule) setRuptures(new Set(liste)); });
@@ -167,6 +175,7 @@ export default function LaboForm({ patient, prescripteur, onAddToCart }: Props) 
                 <option value="n">Normal</option><option value="u">Urgent</option><option value="tu">TRES_URGENT</option>
               </select>
             </div>
+            <HorairesLabo urgence={urgence} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}><span className="ms" style={{ fontSize: 16, color: 'var(--red)' }}>warning</span><span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.8px', color: 'var(--red)' }}>Précautions &amp; Alertes</span></div>
             <textarea style={{ background: 'var(--red-lt)', border: '1.5px dashed var(--red-bdr)', borderRadius: 10, padding: '8px 12px', fontSize: 14, width: '100%', resize: 'none' }} rows={1} placeholder="Allergies, contre-indications..." value={alertes} onChange={e => setAlertes(e.target.value)} />
           </div>
