@@ -2,12 +2,23 @@
 
 import { useState } from "react";
 import ActionButton from "@/components/ActionButton";
+import RapportService from "@/components/RapportService";
+import { getChuNom } from "@/lib/config";
 import BarChart from "@/components/charts/BarChart";
 import DonutChart from "@/components/charts/DonutChart";
 import { useStats } from "@/hooks/use-stats";
 import { statsApi, type StatsPeriod } from "@/lib/api/stats";
 import { downloadCsv, printDocument } from "@/lib/download";
 import { useToast } from "@/components/ToastProvider";
+
+const COLONNES_RAPPORT = [
+  { cle: "consultations", titre: "Consultations" },
+  { cle: "urgences", titre: "Consultations urgentes" },
+  { cle: "planifiees", titre: "Polysomnographies planifiées" },
+  { cle: "realisees", titre: "Polysomnographies réalisées" },
+  { cle: "comptesRendus", titre: "Comptes rendus validés" },
+];
+const chargerRapport = async (du: string, au: string) => ({ faits: await statsApi.journal(du, au) });
 
 const PERIODS: Array<{ key: StatsPeriod; label: string }> = [
   { key: "7j", label: "7 jours" },
@@ -153,6 +164,13 @@ export default function RapportsPage() {
               </ActionButton>
             </div>
           </div>
+
+          <RapportService
+            service="Centre de Sommeil"
+            chu={getChuNom()}
+            colonnes={COLONNES_RAPPORT}
+            charger={chargerRapport}
+          />
 
           {/* Period filter bar */}
           <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-sm flex flex-wrap items-center gap-4">

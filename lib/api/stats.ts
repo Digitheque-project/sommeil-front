@@ -23,5 +23,7 @@ export type StatsExport = Stats & { genereLe: string };
 
 export const statsApi = {
   get: (periode: StatsPeriod) => sommeilApi<Stats>("/stats", { query: { periode } }),
+  journal: (du: string, au: string) =>
+    sommeilApi<Array<{ date: string; cles: string[] }>>("/stats/journal", { query: { du, au } }),
   export: (periode: StatsPeriod) => sommeilApi<StatsExport>("/stats/export", { query: { periode } }),
 };

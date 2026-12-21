@@ -95,6 +95,12 @@ export function getChuLogoUrl(): string {
   return sleep?.chu?.logoUrl || services.find((s) => s.chu?.logoUrl)?.chu?.logoUrl || "";
 }
 
+/** Nom du CHU, lu dans le jeton. */
+export function getChuNom(): string {
+  const sleep = sleepServiceOfToken() as { chu?: { name?: string } } | undefined;
+  return sleep?.chu?.name || "";
+}
+
 /**
  * Identifiant du service Centre de Sommeil dans l'annuaire du CHU, lu dans
  * le jeton : c'est le `serviceIdDest` des prescriptions et le destinataire
