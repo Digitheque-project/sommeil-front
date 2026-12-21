@@ -3,7 +3,6 @@
 import { useState } from "react";
 import ActionButton from "@/components/ActionButton";
 import RapportService from "@/components/RapportService";
-import { getChuNom } from "@/lib/config";
 import BarChart from "@/components/charts/BarChart";
 import DonutChart from "@/components/charts/DonutChart";
 import { useStats } from "@/hooks/use-stats";
@@ -167,7 +166,6 @@ export default function RapportsPage() {
 
           <RapportService
             service="Centre de Sommeil"
-            chu={getChuNom()}
             colonnes={COLONNES_RAPPORT}
             charger={chargerRapport}
           />
