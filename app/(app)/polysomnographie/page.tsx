@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmerModale } from "../../../lib/boite-dialogue";
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -180,7 +181,7 @@ function PolysomnographiePageContent() {
 
   /** `psg:delete` — retire l'examen du planning. */
   const remove = async (exam: PsgExam) => {
-    if (!window.confirm(`Supprimer l'examen de ${exam.patientPrenom} ${exam.patientNom} ?`)) return;
+    if (!await confirmerModale(`Supprimer l'examen de ${exam.patientPrenom} ${exam.patientNom} ?`)) return;
     try {
       await deleteMutation.mutateAsync(exam.id);
       showSuccess("Examen supprimé.");

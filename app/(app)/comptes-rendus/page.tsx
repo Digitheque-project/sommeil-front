@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmerModale } from "../../../lib/boite-dialogue";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import ActionButton from "@/components/ActionButton";
 import { usePsgExams } from "@/hooks/use-psg";
@@ -345,7 +346,7 @@ export default function CompteRenduPage() {
       const message = draftToDelete
         ? "Abandonner la saisie et supprimer le brouillon enregistré ?"
         : "Abandonner la saisie en cours ?";
-      if (!window.confirm(message)) return;
+      if (!await confirmerModale(message)) return;
     }
 
     if (draftToDelete) {

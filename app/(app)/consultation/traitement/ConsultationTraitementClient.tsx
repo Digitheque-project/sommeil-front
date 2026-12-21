@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmerModale } from "../../../../lib/boite-dialogue";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import ActionButton from "@/components/ActionButton";
@@ -281,7 +282,7 @@ export default function ConsultationTraitementClient({
    * savoir.
    */
   const cancelConsultation = async () => {
-    if (!window.confirm("Annuler définitivement cette consultation ? Le patient devra être reprogrammé.")) return;
+    if (!await confirmerModale("Annuler définitivement cette consultation ? Le patient devra être reprogrammé.")) return;
     if (consultationId) {
       try {
         await consultationApi.traiterConsultation(consultationId, "annuler");
