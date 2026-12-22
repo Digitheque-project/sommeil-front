@@ -17,6 +17,7 @@ import { Bell, Menu } from "lucide-react";
 import { getChuLogoUrl } from "@/lib/config";
 import { getAuthToken } from "@/lib/api/http";
 import { useLogoAuthentifie } from "@/lib/use-logo-authentifie";
+import { AvatarPhoto } from "@/components/PhotoProfil";
 
 const timeFormatter = new Intl.DateTimeFormat("fr-FR", {
   day: "2-digit",
@@ -298,7 +299,7 @@ export default function Header() {
             </span>
             <span className="relative h-8 w-8 shrink-0 sm:h-10 sm:w-10">
               <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#CFE9EF] bg-[#F0F7FF] text-xs font-black text-[#006A8C] sm:text-sm">
-                {initials}
+                <AvatarPhoto>{initials}</AvatarPhoto>
               </span>
               <span
                 title={backendReady ? "Serveur prêt" : "Connexion au serveur en cours..."}
